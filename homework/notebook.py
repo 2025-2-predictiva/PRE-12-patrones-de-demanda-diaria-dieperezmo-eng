@@ -143,3 +143,77 @@ plt.gca().spines["top"].set_visible(False)
 plt.gca().spines["right"].set_visible(False)
 plt.grid()
 plt.show()
+
+
+
+
+
+
+
+
+#
+# Dos patrones óptimos
+#
+kmeans = KMeans(n_clusters=2, n_init="auto")
+kmeans.fit(data)
+
+plt.figure(figsize=(7, 4))
+plt.plot(kmeans.cluster_centers_[0], ".-", color="tab:blue")
+plt.plot(kmeans.cluster_centers_[1], ".-", color="tab:orange")
+plt.savefig("files/plots/demanda-comercial-perfiles.png")
+plt.show()
+
+
+
+
+
+#
+# Adiciona el numero del cluster correspondiente a cada fila
+# y agrega el día de la semana (como entero). El domingo
+# es el día 0.
+#
+data = data.assign(cluster=kmeans.labels_)
+data = data.assign(day=pd.to_datetime(data.index).day_of_week)
+data[["cluster", "day"]]
+
+
+
+
+
+
+
+#
+# Calcula la frecuencia de cada día por cluster
+#
+data_per_cluster_0 = data.loc[data.cluster == 0, "day"]
+days_cluster_0 = data_per_cluster_0.value_counts()
+days_cluster_0 = days_cluster_0.sort_index()
+days_cluster_0
+
+
+
+
+
+
+data_per_cluster_1 = data.loc[data.cluster == 1, "day"]
+days_cluster_1 = data_per_cluster_1.value_counts()
+days_cluster_1 = days_cluster_1.sort_index()
+days_cluster_1
+
+
+
+
+
+
+
+
+#
+# Salta el resultado
+#
+pd.DataFrame(
+    {
+        "days": list(range(7)),
+        "cluster 0": days_cluster_0,
+        "cluster 1": days_cluster_1,
+    }
+).to_csv("files/data/demanda-comercial-dias.csv")
